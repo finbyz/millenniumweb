@@ -82,6 +82,15 @@
     <link type="text/css" rel="stylesheet" href="{{ theme.theme_url }}">
     {% endif %}
 
+    {#- NewV16: the millennium theme ignores frappe's website styles, but v16 system pages (login,
+        update-password, ...) are built on them; without it the login inputs cannot be clicked. -#}
+    {%- if (path or "").split("/")[0] in ("login", "update-password", "me", "message", "third_party_apps", "qrcode", "error", "404", "403", "unsubscribe", "verify-email") %}
+    {{ include_style('website.bundle.css') }}
+    {%- for link in web_include_css %}
+    {{ include_style(link) }}
+    {%- endfor -%}
+    {%- endif %}
+
     <!-- {% for link in app_include_css %}
     {% if link not in ["assets/frappe/css/bootstrap.css","assets/erpnext/css/website.css","assets/css/frappe-web.css"] %}
     <link type="text/css" rel="stylesheet" href="{{ link|abs_url }}">
@@ -107,7 +116,9 @@
             frappe.ready_events.push(fn);
         }
         window.dev_server = {{ dev_server }};
-        window.socketio_port = {{ frappe.socketio_port }};
+        window.socketio_port = {{ (frappe.socketio_port or 9000) }};
+        window._version_number = "{{ build_version }}";
+        window.show_language_picker = {{ show_language_picker or 'false' }};
     </script>
     
 </head>
@@ -144,6 +155,11 @@
     {% block base_scripts %}
     <!-- js should be loaded in body! -->
     <!-- <script type="text/javascript" src="/assets/js/frappe-web.bundle.js?ver={{ build_version }}"></script> -->
+    <script>
+        // NewV16: frappe-web.bundle.js reads frappe.boot (realtime init failed with "disable_async")
+        frappe.boot = {{ frappe.utils.orjson_dumps(boot, default=frappe.json_handler) }};
+        frappe.sys_defaults = frappe.boot.sysdefaults;
+    </script>
     {{ include_script('frappe-web.bundle.js') }}
     <!-- <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/combine/npm/popper.js@1.12.9/dist/umd/popper.min.js,npm/bootstrap@4.1.0/dist/js/bootstrap.min.js"></script> -->
     <!-- {{ include_script('https://cdn.jsdelivr.net/combine/npm/popper.js@1.12.9/dist/umd/popper.min.js,npm/bootstrap@4.1.0/dist/js/bootstrap.min.js') }} -->

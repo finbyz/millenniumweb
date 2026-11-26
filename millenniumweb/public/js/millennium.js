@@ -834,6 +834,8 @@ $(document).ready(function () {
 
 function millenniumNavDropdowns(e) {
     var t = this;
+    // NewV16: pages without the millennium nav (e.g. /login) have no container
+    if (!document.querySelector(e) || !document.querySelector(e).querySelector(".navRoot")) return;
     this.container = document.querySelector(e),
         this.root = this.container.querySelector(".navRoot"),
         this.primaryNav = this.root.querySelector(".navSection.primary"),

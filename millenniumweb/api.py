@@ -1,6 +1,11 @@
 import frappe
 from frappe import _
-from erpnext.portal.product_configurator.utils import get_items_by_fields, get_product_settings, get_conditions
+try:
+	from erpnext.portal.product_configurator.utils import get_items_by_fields, get_product_settings, get_conditions
+except ImportError:
+	# NewV16: erpnext.portal.product_configurator was removed (moved to the webshop app). Keep the
+	# rest of this module importable (e.g. set_form_data for web forms); product helpers are unavailable.
+	get_items_by_fields = get_product_settings = get_conditions = None
 
 @frappe.whitelist(allow_guest=True)
 def get_products_html_for_website(field_filters=None, attribute_filters=None):
